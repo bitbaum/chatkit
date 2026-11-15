@@ -1009,7 +1009,23 @@ try {
     );
     await page.waitForFunction(() => !document.querySelector(".ck-sheet[open]"));
     await page.locator(".ck-msgr-other .ck-msgr-msg").first().dispatchEvent("contextmenu");
-    await page.waitForSelector(".ck-sheet[open] .ck-attach-extra");
+    await page
+      .waitForSelector(".ck-sheet[open] .ck-attach-extra", { timeout: 8000 })
+      .catch(async (error) => {
+        // What the page looked like when the sheet did not open, for a CI log.
+        const state = await page.evaluate(() => ({
+          dialogs: [...document.querySelectorAll("dialog")].map((d) => ({
+            open: d.open,
+            label: d.getAttribute("aria-label"),
+            items: d.querySelectorAll(".ck-attach-extra").length,
+          })),
+          other: document.querySelectorAll(".ck-msgr-other .ck-msgr-msg").length,
+          first: document.querySelector(".ck-msgr-other .ck-msgr-msg")?.outerHTML.slice(0, 300),
+          notice: document.querySelector(".ck-msgr-notice, [role=alert]")?.textContent,
+        }));
+        console.log("SHEET DID NOT OPEN", JSON.stringify(state), errors.slice(-5));
+        throw error;
+      });
     const theirs = await page.$$eval(".ck-sheet[open] .ck-attach-extra-text", (els) =>
       els.map((e) => e.textContent),
     );
