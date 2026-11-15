@@ -262,6 +262,19 @@ the chats; `historyEmpty` replaces "No chats yet…".
   historyEmpty={<p>What you ask is kept here.</p>} />
 ```
 
+**The product draws the list.** A product whose own sidebar already lists
+bots, people or rooms can put each one's chats there, in one lane, instead of
+a second column beside it. `hostList` drops the rail, the drawer and the Chats
+button; `onListChange` hands over the rows, the load state, the open chat and
+the chats with a turn running; the handle opens and starts chats.
+
+```tsx
+const chat = useRef<ChatAppHandle>(null);
+<ChatApp ref={chat} transport={transport} hostList onListChange={setChats} />
+// in the product's sidebar:
+<button onClick={() => chat.current?.openConversation(id)}>{title}</button>
+```
+
 **Product rows in the attach sheet.** `composer.attachExtras` — `{ id,
 label, detail?, icon?, onPick }[]` — are rows under Camera · Photos · Files,
 one anatomy (icon, label, second line), in the same sheet. With `attach:
@@ -526,7 +539,7 @@ is now linked to the field with `aria-describedby`, and Enter in Improve's
   props, so the field's own id, value, class, label wiring, keys and focus
   win; an `aria-describedby` there is joined with the hint and error ids.
 
-#### With the paperclip (0.40)
+#### With the paperclip (0.41)
 
 `attach` gives a field the composer's paperclip. Off by default. The app owns
 the staged files with `useAttachments`, reads them at its own submit and
@@ -562,7 +575,7 @@ const add = async () => {
 
 #### One box, two shapes — what is shared, what is next
 
-Shared since 0.40 (`src/react/typing.tsx`, internal): the paperclip's whole
+Shared since 0.41 (`src/react/typing.tsx`, internal): the paperclip's whole
 behaviour (`useTypingAttach`: staging, `take`, paste, drop, recordings to the
 microphone's server leg), the staged strip (`AttachmentStrip`), the microphone
 button (`MicButton`), and the microphone's and paperclip's words

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.40.0 — `DictationField` gets the composer's paperclip; one way a person types
+## 0.41.0 — `DictationField` gets the composer's paperclip; one way a person types
 
 Owner, 2026-11-15: one way a person types in the whole fleet — the same microphone, the same paperclip, the same paste — and a clear rule for which export to use. OrangeCat's to-do "Add a task" line had a microphone and no way to attach a photo, a file or a screenshot.
 
@@ -11,6 +11,15 @@ Owner, 2026-11-15: one way a person types in the whole fleet — the same microp
 - README: which box — `Composer` sends a message in a conversation; `DictationField` is every other place a person types.
 - `test/browser-field.mjs` on a new fixture (`demo/field-attach.html`) at 390px, 320px dark and desktop: off by default, the paperclip when on, a picked photo and a text file staged, a pasted screenshot staged, Remove, the app's submit reading the files and clearing them, 44px targets, nothing scrolling sideways. `test/render.test.js`: the field's paperclip renders the same inputs as the composer's, with the app's sources and labels.
 - For a consumer: nothing changes until you pass `attach`. A field whose `inputProps.onPaste` is set keeps it; it runs before the paperclip's.
+## 0.40.0 — `ChatApp`: the product can draw the chat list in its own sidebar
+
+Asked for on OrangeCat (2026-11-15): with the Cat open, its Bots list and ChatApp's chat rail sat side by side, two lists taking half the screen. A product that already has a sidebar can now put the chats in it.
+
+- **New:** `hostList` — no rail, no drawer and no Chats button; the chat fills the space. Default false: nothing changes for anyone who does not set it.
+- **New:** `onListChange(list)` — `{ conversations, state, activeId, busyIds }` on every change (with or without `hostList`). Open and start chats through the handle (`openConversation`, `newChat`), which already existed. Rename and Delete stay in the header's "…" menu.
+- `busyIds` arrives as a fresh Set only when its members change, so a host that keeps the list in state does not render in a loop.
+- For a consumer: nothing to change.
+
 
 ## 0.39.1 — every `Composer` keeps one box inside a host's base styles
 
