@@ -25,20 +25,11 @@ export function Sheet({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  // A <dialog>'s close event arrives a task after close(). When the app
-  // closed it (open went false), that late event must not call onClose: by
-  // then the app may have opened something else, and onClose would shut it.
-  const closedByApp = useRef(false);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open && typeof d.showModal === "function") {
-      closedByApp.current = false;
-      d.showModal();
-    } else if (!open && d.open) {
-      closedByApp.current = true;
-      d.close();
-    }
+    if (open && !d.open && typeof d.showModal === "function") d.showModal();
+    else if (!open && d.open) d.close();
   }, [open]);
   return (
     <dialog
@@ -46,10 +37,11 @@ export function Sheet({
       className="ck-sheet"
       aria-label={title}
       onClose={() => {
-        if (closedByApp.current) {
-          closedByApp.current = false;
-          return;
-        }
+        // A <dialog>'s close event arrives a task after it closed. If the
+        // sheet is open again by then (an action closed it and the next long
+        // press reopened it), the event is about the old one: shutting the
+        // new sheet for it is the bug CI found.
+        if (ref.current?.open) return;
         onClose();
       }}
       // A tap on the backdrop lands on the <dialog> itself, never on the

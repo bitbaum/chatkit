@@ -1008,6 +1008,30 @@ try {
       "delete for everyone: nothing of what it said",
     );
     await page.waitForFunction(() => !document.querySelector(".ck-sheet[open]"));
+
+    // A sheet an action closed, and the next long press in the same moment:
+    // the closed sheet's late close event must not shut the new one.
+    await page.locator(".ck-msgr-other .ck-msgr-msg").first().dispatchEvent("contextmenu");
+    await page.waitForSelector(".ck-sheet[open] .ck-attach-extra");
+    await page.evaluate(async () => {
+      const copy = [...document.querySelectorAll(".ck-sheet[open] .ck-attach-extra")].find((b) =>
+        b.textContent?.includes("Copy text"),
+      );
+      copy?.click();
+      // Let React close the dialog, then reopen before its close event runs.
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      document
+        .querySelectorAll(".ck-msgr-other .ck-msgr-msg")[1]
+        ?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    });
+    await page.waitForTimeout(300);
+    check(
+      (await page.locator(".ck-sheet[open] .ck-attach-extra").count()) > 0,
+      "actions: a sheet reopened at once is not shut by the one that just closed",
+    );
+    await page.locator(".ck-sheet[open] .ck-sheet-close").click();
+    await page.waitForFunction(() => !document.querySelector(".ck-sheet[open]"));
+
     await page.locator(".ck-msgr-other .ck-msgr-msg").first().dispatchEvent("contextmenu");
     await page
       .waitForSelector(".ck-sheet[open] .ck-attach-extra", { timeout: 8000 })
