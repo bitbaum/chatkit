@@ -579,8 +579,8 @@ const { register, control } = useForm({ defaultValues: { bio: "", summary: "" } 
   blur); it now receives a blur-shaped `DictationFieldEvent` whose `target` is
   the text box. A `() => void` handler keeps working.
 - `ref` — the text box (`DictationFieldElement`), the same element as
-  `inputRef`. `DictationField` is a `forwardRef` component, so this works on
-  React 18 too.
+  `inputRef`. `DictationField` is a `forwardRef` component, so `ref` reaches
+  it on every React the peer range allows.
 - Uncontrolled, something else may write the box (react-hook-form's
   `reset()`, autofill); the field reads it back when focus enters it, so a
   take appends to what is really there. Proven in `test/browser-field.mjs`
