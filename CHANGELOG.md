@@ -11,6 +11,14 @@ Owner, 2026-11-15: one way a person types in the whole fleet — the same microp
 - README: which box — `Composer` sends a message in a conversation; `DictationField` is every other place a person types.
 - `test/browser-field.mjs` on a new fixture (`demo/field-attach.html`) at 390px, 320px dark and desktop: off by default, the paperclip when on, a picked photo and a text file staged, a pasted screenshot staged, Remove, the app's submit reading the files and clearing them, 44px targets, nothing scrolling sideways. `test/render.test.js`: the field's paperclip renders the same inputs as the composer's, with the app's sources and labels.
 - For a consumer: nothing changes until you pass `attach`. A field whose `inputProps.onPaste` is set keeps it; it runs before the paperclip's.
+## 0.40.1 — one shape for a composer's tools; the one-line field keeps one box
+
+Found on OrangeCat (owner's phone, 2026-11-15).
+
+- **Fix:** in a framed `Composer`, Attach and the microphone were filled, bordered circles while the model chip beside them was a bare icon. They are bare icons now, the same as in the inline composer, and the Messenger's header keeps its own bare icons. Send keeps its fill; a recording microphone keeps its red. `test/browser.mjs` measures that every tool in the framed composer is unfilled.
+- **Fix:** `DictationField`, the bug 0.39.1 fixed in the composer. A product that rounds every text `input` and rings every focused control drew a second box inside the field's frame. The field now has no rounding and no ring of its own. `test/browser-field.mjs` loads the field demo inside such a stylesheet (`?host=hostile`) and measures both fields. The shared hostile stylesheet now rounds text inputs too.
+- For a consumer: remove any local override that hid this (OrangeCat's `.oc-planner .ck-field-input:focus`). Nothing else changes.
+
 ## 0.40.0 — `ChatApp`: the product can draw the chat list in its own sidebar
 
 Asked for on OrangeCat (2026-11-15): with the Cat open, its Bots list and ChatApp's chat rail sat side by side, two lists taking half the screen. A product that already has a sidebar can now put the chats in it.

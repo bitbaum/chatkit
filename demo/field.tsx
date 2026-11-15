@@ -10,6 +10,10 @@ import {
   type CommentItem,
 } from "../src/react/index.js";
 import type { Attachment } from "../src/index.js";
+import { applyHostileHost } from "./hostile-host.js";
+
+// `?host=hostile`: the fields inside a product's own base styles.
+applyHostileHost();
 
 const SEED: CommentItem[] = [
   { id: "c1", author: "Ana", body: "First!", createdAt: "2026-11-05T10:00:00Z" },
