@@ -23,4 +23,4 @@ Fix it here; the app then swaps its own copy for the package.
   the only tool, the voice bar shown over the row) that keeps 16px text.
 
 Done: uncontrolled fields for native forms and server actions, and
-react-hook-form's `register()` / `Controller` (0.44).
+react-hook-form's `register()` / `Controller` (0.45).

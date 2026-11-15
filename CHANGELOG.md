@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.44.0 — `DictationField` with no state in the app: a native form, react-hook-form
+## 0.45.0 — `DictationField` with no state in the app: a native form, react-hook-form
 
 Owner, 2026-11-15: anywhere a person types prose there is chatkit's microphone. Forms that post natively (server actions, `name` + `defaultValue`) or use react-hook-form could not take `DictationField` without becoming client state; most of the fleet's remaining hand-made textareas are such forms.
 
@@ -9,6 +9,13 @@ Owner, 2026-11-15: anywhere a person types prose there is chatkit's microphone. 
 - New exported types `DictationFieldElement`, `DictationFieldEvent`.
 - `test/browser-field.mjs` drives `demo/field-uncontrolled.html`: a native form post and reset, and react-hook-form itself (register with validation on blur, Controller, `reset()`), each with words typed and said. react-hook-form is a dev dependency only.
 - For a consumer: nothing breaks; every addition is optional. A controlled field renders exactly as before.
+
+## 0.44.0 — `Messenger`: "Show text" under a voice message
+
+- New `transport.transcribe(attachment)`: with it, every voice message has "Show text" under its player. The words appear under it on a tap and hide on the next; they are asked for once per page (an `Error` with `userMessage` is shown as said, for a limit or a refusal). `VoiceNote` and `MessageAttachments` take `transcribe` for an app with its own arrangement.
+- Labels: `voiceTextShow`, `voiceTextHide`, `voiceTextLoading`, `voiceTextEmpty`, `voiceTextFailed`.
+- **Fix:** the styles of Info, "This message was deleted", the "edited" link (0.39), Forward and the pin and mute marks (0.42) were written into `styles/messenger.css`, which the build regenerates from `styles.css`, and so never shipped: those parts were drawn unstyled. They are in `styles.css` now, and `test/browser-messenger.mjs` checks the Info and Forward sheets are styled.
+- For a consumer: nothing changes without `transcribe`; the player's markup is the same.
 
 ## 0.43.0 — One box: `Composer` and `DictationField` are two shapes of one implementation
 
