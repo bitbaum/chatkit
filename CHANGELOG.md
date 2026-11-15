@@ -10,6 +10,10 @@ Owner, 2026-11-15: anywhere a person types prose there is chatkit's microphone. 
 - `test/browser-field.mjs` drives `demo/field-uncontrolled.html`: a native form post and reset, and react-hook-form itself (register with validation on blur, Controller, `reset()`), each with words typed and said. react-hook-form is a dev dependency only.
 - For a consumer: nothing breaks; every addition is optional. A controlled field renders exactly as before.
 
+## 0.44.1 — `Messenger`: Info tells the truth about agents and order
+
+- **Fix:** Info no longer lists an agent as "Not delivered yet" (an agent has a message the moment it is stored), and shows a separate "Delivered" line only when it came before the read.
+
 ## 0.44.0 — `Messenger`: "Show text" under a voice message
 
 - New `transport.transcribe(attachment)`: with it, every voice message has "Show text" under its player. The words appear under it on a tap and hide on the next; they are asked for once per page (an `Error` with `userMessage` is shown as said, for a limit or a refusal). `VoiceNote` and `MessageAttachments` take `transcribe` for an app with its own arrangement.
