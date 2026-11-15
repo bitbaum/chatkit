@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.37.0 — `Messenger`: the Agent mark only under an agent; a message never drawn as nothing
+
+Found on OrangeCat (owner's phone, 2026-11-15), a conversation with a person and the Cat.
+
+- **Fix:** the top bar drew "Agent" and "Cat is in this conversation" under the PERSON's name, so it read "Penguin · Agent". The mark now appears only where the title is an agent (a conversation with only agents). With people here, the line says theirs first and the agent's presence in words: "@penguin · Cat is here" (`labels.agentHere` is now "{name} is here": the old "{name} is in this conversation" was cut off at 390px). `test/browser-messenger.mjs` checks that the top bar marks nobody as an agent under a person's name.
+- **Fix:** a message with no words, no card and no files (its files never arrived, or are gone) was drawn as an empty row with only a time and a tick. It now says "This message could not be shown." (`labels.emptyMessage`, new, with a default).
+- Demo: a photo whose size the sender's browser could not read is drawn in the 4:3 frame (measured: 288×216 at 390px).
+- For a consumer: nothing to change. An app with its own full label set in another language adds `emptyMessage`.
+
 ## 0.36.0 — `Messenger`: a message's actions by keyboard; alone with an agent
 
 Found in OrangeCat's full-path review (2026-11-13): Edit and Delete could not be reached without a mouse, the Cat did not answer in a conversation with only the Cat, and such a conversation never showed "Read".

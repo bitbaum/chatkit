@@ -39,7 +39,7 @@ export type MessengerLabels = {
   online: string;
   /** "{n} people". */
   people: string;
-  /** "{name} is in this conversation". */
+  /** "{name} is here": after the people line, so it must be short. */
   agentHere: string;
   more: string;
   leave: string;
@@ -126,6 +126,8 @@ export type MessengerLabels = {
   /** "{i} of {n}". */
   position: string;
   unavailable: string;
+  /** A message with nothing left to draw (no words, files or card): said, never an empty row. */
+  emptyMessage: string;
 
   // ── what can be done to a message ──
   actions: string;
@@ -193,7 +195,7 @@ export const DEFAULT_MESSENGER_LABELS: MessengerLabels = {
   back: "Back to conversations",
   online: "Online",
   people: "{n} people",
-  agentHere: "{name} is in this conversation",
+  agentHere: "{name} is here",
   more: "More",
   leave: "Delete conversation",
   leaveConfirm: "Delete it for you? The others keep theirs.",
@@ -282,6 +284,7 @@ export const DEFAULT_MESSENGER_LABELS: MessengerLabels = {
   next: "Next",
   position: "{i} of {n}",
   unavailable: "This file is no longer available.",
+  emptyMessage: "This message could not be shown.",
 
   actions: "Message",
   reply: "Reply",
