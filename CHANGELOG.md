@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.41.0 — `Messenger`: forward a message; pin and mute a conversation
+## 0.42.0 — `Messenger`: forward a message; pin and mute a conversation
 
 - **Forward.** A message's actions offer Forward (new `transport.forward(message, conversationIds)`): a sheet of the viewer's conversations, searchable, up to five (`FORWARD_MAX`), and one Send. The copy carries `forwarded: true` and the thread marks it "Forwarded" (`ForwardSheet`).
 - **Pin.** "Pin" / "Unpin" in a conversation's menu (new `transport.pin`). Pinned conversations stay at the top of the list (`sortByNewest` now orders `pinned` first), with a pin on the row.
