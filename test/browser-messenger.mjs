@@ -990,6 +990,7 @@ try {
     check(info.includes("That we agree on."), "info: an edited message shows what it said before");
     check(info.includes("Maya Keller"), `info: and who it went to (${info.slice(0, 120)})`);
     await page.locator(".ck-sheet[open] .ck-sheet-close").click();
+    await page.waitForFunction(() => !document.querySelector(".ck-sheet[open]"));
 
     // Delete for everyone: the place stays and says so.
     await page.locator(".ck-msgr-own .ck-msgr-msg").last().dispatchEvent("contextmenu");
@@ -1006,6 +1007,7 @@ try {
       (await count(page, "That much we agree on.")) === 0,
       "delete for everyone: nothing of what it said",
     );
+    await page.waitForFunction(() => !document.querySelector(".ck-sheet[open]"));
     await page.locator(".ck-msgr-other .ck-msgr-msg").first().dispatchEvent("contextmenu");
     await page.waitForSelector(".ck-sheet[open] .ck-attach-extra");
     const theirs = await page.$$eval(".ck-sheet[open] .ck-attach-extra-text", (els) =>
