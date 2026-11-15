@@ -956,8 +956,8 @@ try {
       els.map((e) => e.textContent),
     );
     check(
-      actions.join(",") === "Reply,Copy text,Edit,Delete",
-      `actions: a message of the viewer's offers Reply, Copy, Edit, Delete (${actions.join(",")})`,
+      actions.join(",") === "Reply,Copy text,Edit,Info,Delete for me,Delete for everyone",
+      `actions: a message of the viewer's offers Reply, Copy, Edit, Info and both deletes (${actions.join(",")})`,
     );
     await page.locator(".ck-sheet[open] .ck-attach-extra", { hasText: "Edit" }).tap();
     await page.waitForSelector(".ck-msgr-editing");
@@ -982,14 +982,38 @@ try {
     );
     await page.waitForFunction(() => !document.querySelector(".ck-msgr-editing"));
     check((await page.inputValue(".ck-input")) === "", "edit: the box is back to writing, empty");
+
+    // "edited" opens Info: what it said before, and who has it.
+    await page.locator(".ck-msgr-own .ck-msgr-edited").last().tap();
+    await page.waitForSelector(".ck-msgr-info-edit");
+    const info = (await page.locator(".ck-msgr-info").textContent()) ?? "";
+    check(info.includes("That we agree on."), "info: an edited message shows what it said before");
+    check(info.includes("Maya Keller"), `info: and who it went to (${info.slice(0, 120)})`);
+    await page.locator(".ck-sheet[open] .ck-sheet-close").click();
+
+    // Delete for everyone: the place stays and says so.
+    await page.locator(".ck-msgr-own .ck-msgr-msg").last().dispatchEvent("contextmenu");
+    await page
+      .locator(".ck-sheet[open] .ck-attach-extra", { hasText: "Delete for everyone" })
+      .tap();
+    await page.locator(".ck-sheet[open] .ck-msgr-btn-danger").tap();
+    await page.waitForSelector(".ck-msgr-deleted");
+    check(
+      (await page.locator(".ck-msgr-deleted").last().textContent()) === "You deleted this message",
+      "delete for everyone: a marker stays where the message was",
+    );
+    check(
+      (await count(page, "That much we agree on.")) === 0,
+      "delete for everyone: nothing of what it said",
+    );
     await page.locator(".ck-msgr-other .ck-msgr-msg").first().dispatchEvent("contextmenu");
     await page.waitForSelector(".ck-sheet[open] .ck-attach-extra");
     const theirs = await page.$$eval(".ck-sheet[open] .ck-attach-extra-text", (els) =>
       els.map((e) => e.textContent),
     );
     check(
-      theirs.join(",") === "Reply,Copy text",
-      "actions: somebody else's message can be answered and copied, not changed",
+      theirs.join(",") === "Reply,Copy text,Delete for me",
+      `actions: somebody else's message can be answered, copied and deleted for me only (${theirs.join(",")})`,
     );
     await page.locator(".ck-sheet[open] .ck-sheet-close").click();
 
@@ -1145,7 +1169,7 @@ try {
       els.map((e) => e.textContent),
     );
     check(
-      offered.includes("Edit") && offered.includes("Delete"),
+      offered.includes("Edit") && offered.includes("Delete for everyone"),
       `${name}: Enter opens the sheet with Edit and Delete (${offered.join(",")})`,
     );
     // Edit, by keyboard alone: Tab to it, Enter, and the words are in the box.
