@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.0 — `Messenger`: the Agent mark only under an agent; a message never drawn as nothing
+## 0.38.0 — `Messenger`: the Agent mark only under an agent; a message never drawn as nothing
 
 Found on OrangeCat (owner's phone, 2026-11-15), a conversation with a person and the Cat.
 
@@ -8,6 +8,19 @@ Found on OrangeCat (owner's phone, 2026-11-15), a conversation with a person and
 - **Fix:** a message with no words, no card and no files (its files never arrived, or are gone) was drawn as an empty row with only a time and a tick. It now says "This message could not be shown." (`labels.emptyMessage`, new, with a default).
 - Demo: a photo whose size the sender's browser could not read is drawn in the 4:3 frame (measured: 288×216 at 390px).
 - For a consumer: nothing to change. An app with its own full label set in another language adds `emptyMessage`.
+
+## 0.37.0 — `Messenger`: voice messages people find, and that play everywhere
+
+Owner, 2026-11-15: "sending a voice message doesn't really work." It was in the "+" sheet, under the paperclip, where nobody looks for it; the microphone in the box is dictation (speech into words), and sending a voice was a different thing in a different place.
+
+- **The send slot records a voice message while the box is empty** (`Composer` `emptyAction`): a waveform where the arrow would be, beside the dictation microphone; type a word and it is Send again. A file in the tray keeps it Send.
+- **Recorded in the box's place** (`VoiceBar`): Delete, a red dot with the time in whole seconds, Send. **One tap sends**: it stops, uploads and sends; while it uploads it is in the tray with its progress, and a failed upload stays there with Try again. The "+" sheet's Voice message records in the same place.
+- **A voice note on a message** (`VoiceNote`) instead of the browser's own audio control: play and pause, a seek bar with a full-height target, the length shown before it is played, 1×/1.5×/2×, one note playing at a time, nothing loaded until Play. In the bubble's own colours.
+- **Every phone plays it:** recorded as AAC in MP4 where the browser can (Chrome on Android, Safari), WebM/Opus otherwise (`voiceMimeType`). A WebM voice from Android may not play on an older iPhone; MP4 first is what avoids that.
+- **Its length travels with it** (`uploads.add(files, { durationMs })`): Chrome reads back a recording's length as Infinity, so the note showed none.
+- **Fix:** the timer rounded, showing "0:01" after half a second, and a take under 0.7 seconds was thrown away without a word, so a quick Send did nothing. The time counts whole seconds, the minimum is half a second, and a take too short to send says so.
+- `useVoiceRecording` is the recording without markup; `VoiceRecorder` (the sheet) stays for apps with their own arrangement. The list calls a message of only a recording "Voice message".
+- `test/browser-messenger.mjs`, with a fake microphone on a 390px phone: the slot's two roles, recording in place, one-tap send with its length, playback and speed, Delete and too-short, every microphone track closed, 44px targets, and the play button's contrast on both bubbles.
 
 ## 0.36.0 — `Messenger`: a message's actions by keyboard; alone with an agent
 
