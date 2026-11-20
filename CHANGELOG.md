@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.45.1 — Suggested replies: the fence's name written without the fence is never text
+
+- **Fix:** a model that writes `quick_replies` on its own line (no backticks) and then the array got the buttons, but the bare word stayed as the answer's last line (OrangeCat, 2026-11-20, a fallback model). `extractReplies` now takes the line out, with or without a colon, finished or still streaming. Words after it that are not a JSON array are left as the answer.
+
 ## 0.45.0 — `DictationField` with no state in the app: a native form, react-hook-form
 
 Owner, 2026-11-15: anywhere a person types prose there is chatkit's microphone. Forms that post natively (server actions, `name` + `defaultValue`) or use react-hook-form could not take `DictationField` without becoming client state; most of the fleet's remaining hand-made textareas are such forms.
