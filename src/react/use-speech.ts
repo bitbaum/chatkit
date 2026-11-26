@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createSynthSpeaker, plainTextForSpeech, type Speaker } from "../speech.js";
+import {
+  createSynthSpeaker,
+  plainTextForSpeech,
+  type Speaker,
+  type SpeechFailure,
+} from "../speech.js";
 
 const noSubscribe = () => () => {};
 
@@ -15,6 +20,8 @@ export type SpeechController = {
   speak: (markdown: string) => void;
   stop: () => void;
   toggle: (markdown: string) => void;
+  /** Why the last reading did not happen; cleared by the next one. */
+  failed: SpeechFailure["failed"] | null;
 };
 
 /**
@@ -37,6 +44,7 @@ export function useSpeech(speaker?: Speaker | null): SpeechController {
   const supported = Boolean(speaker) || synthSupported;
   const [speaking, setSpeaking] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [failed, setFailed] = useState<SpeechFailure["failed"] | null>(null);
   const synth = useRef<Speaker | null>(null);
   const active = useRef<Speaker | null>(null);
   const token = useRef(0);
@@ -56,14 +64,16 @@ export function useSpeech(speaker?: Speaker | null): SpeechController {
       const text = plainTextForSpeech(markdown);
       if (!text) return;
       stop();
+      setFailed(null);
       const my = ++token.current;
       active.current = who;
       setSpeaking(true);
-      void who.speak(text).then(() => {
+      void who.speak(text).then((outcome) => {
         if (my === token.current) {
           active.current = null;
           setSpeaking(false);
           setElapsed(0);
+          if (outcome && "failed" in outcome) setFailed(outcome.failed);
         }
       });
     },
@@ -87,5 +97,5 @@ export function useSpeech(speaker?: Speaker | null): SpeechController {
 
   useEffect(() => () => stop(), [stop]);
 
-  return { supported, speaking, elapsed, speak, stop, toggle };
+  return { supported, speaking, elapsed, speak, stop, toggle, failed };
 }

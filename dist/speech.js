@@ -52,6 +52,20 @@ export function guessSpeechLang(text, fallback = "en") {
         return "en";
     return fallback;
 }
+/** The browser's error, as a reason a person can act on. Pure. */
+export function speechFailure(error) {
+    if (error === "interrupted" || error === "canceled")
+        return undefined;
+    if (error === "not-allowed")
+        return { failed: "not-allowed" };
+    if (error === "synthesis-failed" ||
+        error === "synthesis-unavailable" ||
+        error === "voice-unavailable" ||
+        error === "language-unavailable") {
+        return { failed: "no-voice" };
+    }
+    return { failed: "failed" };
+}
 /** The browser's own voice: free, offline, no key. `null` where there is none. */
 export function createSynthSpeaker() {
     if (typeof window === "undefined" || !("speechSynthesis" in window))
@@ -68,7 +82,11 @@ export function createSynthSpeaker() {
                         current = null;
                     resolve();
                 };
-                u.onerror = u.onend;
+                u.onerror = (e) => {
+                    if (current === u)
+                        current = null;
+                    resolve(speechFailure(e.error));
+                };
                 current = u;
                 window.speechSynthesis.speak(u);
             });

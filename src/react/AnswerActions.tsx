@@ -26,6 +26,8 @@ export type AnswerActionsLabels = {
   copy: string;
   copied: string;
   listen: string;
+  /** Why Listen read nothing, by reason. */
+  listenFailed: { "no-voice": string; "not-allowed": string; failed: string };
   stop: string;
   share: string;
   retry: string;
@@ -43,6 +45,11 @@ export const DEFAULT_ANSWER_ACTIONS_LABELS: AnswerActionsLabels = {
   copy: "Copy",
   copied: "Copied",
   listen: "Listen",
+  listenFailed: {
+    "no-voice": "This browser has no voice to read with.",
+    "not-allowed": "The browser did not let this page read aloud. Tap Listen again.",
+    failed: "Reading aloud did not work. Try again.",
+  },
   stop: "Stop",
   share: "Share",
   retry: "Try again",
@@ -168,6 +175,11 @@ export function AnswerActions({
           <IconSpeaker />
           <span>{labels.listen}</span>
         </button>
+      )}
+      {speech.failed && (
+        <span className="ck-action-note" role="status">
+          {labels.listenFailed[speech.failed]}
+        </span>
       )}
       {canShare && share !== false && (
         <button

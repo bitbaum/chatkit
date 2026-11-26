@@ -5,6 +5,12 @@ export type AnswerActionsLabels = {
     copy: string;
     copied: string;
     listen: string;
+    /** Why Listen read nothing, by reason. */
+    listenFailed: {
+        "no-voice": string;
+        "not-allowed": string;
+        failed: string;
+    };
     stop: string;
     share: string;
     retry: string;

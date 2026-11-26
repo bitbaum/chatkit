@@ -694,6 +694,32 @@ try {
     await page.close();
   }
 
+  // A browser with no voice fails the reading (OrangeCat, 2026-11-15: Listen
+  // flipped back with nothing said). The row says why instead.
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "speechSynthesis", {
+        value: {
+          speak(u) {
+            setTimeout(() => u.onerror?.({ error: "synthesis-failed" }), 10);
+          },
+          cancel() {},
+        },
+      });
+    });
+    await page.goto(base);
+    await page.waitForSelector("#conversation .ck-turn-answer");
+    await page.locator("#conversation .ck-action[aria-label='Listen']").first().click();
+    await page.waitForTimeout(150);
+    const note = await page.locator("#conversation .ck-action-note").first().textContent();
+    check(
+      note === "This browser has no voice to read with.",
+      `answer actions: a failed reading says why (${note})`,
+    );
+    await page.close();
+  }
+
   // On a touch screen the sources of an answer are ONE button that opens a
   // sheet with every record; on a mouse, chips.
   {

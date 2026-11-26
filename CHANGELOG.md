@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.46.1 — Listen says why it read nothing
+
+Found on OrangeCat (2026-11-15): Listen on a browser with no voice flipped back with nothing said and no message.
+
+- **Fix:** a reading the browser cannot do now resolves with why (`SpeechFailure`: `no-voice`, `not-allowed`, `failed`), and the row under the answer says it in one line (`labels.listenFailed`). Stopping a reading is not a failure. `speechFailure(error)` maps the browser's error, and is exported.
+- `Speaker.speak` may now resolve with a `SpeechFailure`; an app's own speaker that resolves nothing keeps working as before.
+- `test/core.test.js` covers the reasons; `test/browser.mjs` fails the browser's voice and measures the line.
+- For a consumer: nothing to change. To say it in your words, pass `labels.listenFailed`.
+
 ## 0.46.0 — `ModelSheet` and `ModelChip`; a failed turn can carry its way on
 
 Owner, 2026-11-26: Heidi's model picker, its header button and the "Get a pass" link under a spent allowance were built in the app. A second product offering its own key or an allowance would have built them again.

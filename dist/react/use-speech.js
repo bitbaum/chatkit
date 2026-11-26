@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createSynthSpeaker, plainTextForSpeech } from "../speech.js";
+import { createSynthSpeaker, plainTextForSpeech, } from "../speech.js";
 const noSubscribe = () => () => { };
 /**
  * Read an answer aloud — the play button under every answer in the reference
@@ -18,6 +18,7 @@ export function useSpeech(speaker) {
     const supported = Boolean(speaker) || synthSupported;
     const [speaking, setSpeaking] = useState(false);
     const [elapsed, setElapsed] = useState(0);
+    const [failed, setFailed] = useState(null);
     const synth = useRef(null);
     const active = useRef(null);
     const token = useRef(0);
@@ -36,14 +37,17 @@ export function useSpeech(speaker) {
         if (!text)
             return;
         stop();
+        setFailed(null);
         const my = ++token.current;
         active.current = who;
         setSpeaking(true);
-        void who.speak(text).then(() => {
+        void who.speak(text).then((outcome) => {
             if (my === token.current) {
                 active.current = null;
                 setSpeaking(false);
                 setElapsed(0);
+                if (outcome && "failed" in outcome)
+                    setFailed(outcome.failed);
             }
         });
     }, [speaker, stop]);
@@ -61,6 +65,6 @@ export function useSpeech(speaker) {
         return () => clearInterval(t);
     }, [speaking]);
     useEffect(() => () => stop(), [stop]);
-    return { supported, speaking, elapsed, speak, stop, toggle };
+    return { supported, speaking, elapsed, speak, stop, toggle, failed };
 }
 //# sourceMappingURL=use-speech.js.map

@@ -15,6 +15,11 @@ export const DEFAULT_ANSWER_ACTIONS_LABELS = {
     copy: "Copy",
     copied: "Copied",
     listen: "Listen",
+    listenFailed: {
+        "no-voice": "This browser has no voice to read with.",
+        "not-allowed": "The browser did not let this page read aloud. Tap Listen again.",
+        failed: "Reading aloud did not work. Try again.",
+    },
     stop: "Stop",
     share: "Share",
     retry: "Try again",
@@ -71,7 +76,7 @@ export function AnswerActions({ text, onRetry, speaker, share, labels: overrides
     if (speech.speaking) {
         return (_jsxs("div", { className: "ck-turn-actions ck-player", role: "status", "aria-live": "polite", children: [_jsxs("button", { type: "button", className: "ck-action ck-action-stop", onClick: speech.stop, "aria-label": labels.stop, children: [_jsx(IconStop, {}), _jsx("span", { children: labels.stop })] }), _jsx("span", { className: "ck-player-wave", "aria-hidden": true, children: Array.from({ length: 7 }).map((_, i) => (_jsx("span", {}, i))) }), _jsx("span", { className: "ck-player-time", children: formatElapsed(speech.elapsed) })] }));
     }
-    return (_jsxs("div", { className: "ck-turn-actions", children: [_jsxs("button", { type: "button", className: "ck-action", onClick: () => copy(richAnswerText(text)), "aria-label": copied ? labels.copied : labels.copy, children: [copied ? _jsx(IconCheck, {}) : _jsx(IconCopy, {}), _jsx("span", { children: copied ? labels.copied : labels.copy })] }), speech.supported && (_jsxs("button", { type: "button", className: "ck-action", onClick: () => speech.speak(text), "aria-label": labels.listen, children: [_jsx(IconSpeaker, {}), _jsx("span", { children: labels.listen })] })), canShare && share !== false && (_jsxs("button", { type: "button", className: "ck-action", 
+    return (_jsxs("div", { className: "ck-turn-actions", children: [_jsxs("button", { type: "button", className: "ck-action", onClick: () => copy(richAnswerText(text)), "aria-label": copied ? labels.copied : labels.copy, children: [copied ? _jsx(IconCheck, {}) : _jsx(IconCopy, {}), _jsx("span", { children: copied ? labels.copied : labels.copy })] }), speech.supported && (_jsxs("button", { type: "button", className: "ck-action", onClick: () => speech.speak(text), "aria-label": labels.listen, children: [_jsx(IconSpeaker, {}), _jsx("span", { children: labels.listen })] })), speech.failed && (_jsx("span", { className: "ck-action-note", role: "status", children: labels.listenFailed[speech.failed] })), canShare && share !== false && (_jsxs("button", { type: "button", className: "ck-action", 
                 // A dismissed share sheet rejects; that is the person changing their
                 // mind, not an error to report.
                 onClick: () => void navigator

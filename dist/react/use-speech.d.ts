@@ -1,4 +1,4 @@
-import { type Speaker } from "../speech.js";
+import { type Speaker, type SpeechFailure } from "../speech.js";
 export type SpeechController = {
     /** Something can speak here: the app's speaker, or the browser's voice. */
     supported: boolean;
@@ -9,6 +9,8 @@ export type SpeechController = {
     speak: (markdown: string) => void;
     stop: () => void;
     toggle: (markdown: string) => void;
+    /** Why the last reading did not happen; cleared by the next one. */
+    failed: SpeechFailure["failed"] | null;
 };
 /**
  * Read an answer aloud — the play button under every answer in the reference

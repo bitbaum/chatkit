@@ -62,10 +62,33 @@ export function guessSpeechLang(text: string, fallback = "en"): string {
 /** Who reads the words. The browser's own voice by default (`useSpeech`); an
  *  app with a studio voice hands in its own with the same two methods. */
 export type Speaker = {
-  /** Resolves when the text has been read, or cut off. Never rejects. */
-  speak(text: string): Promise<void>;
+  /**
+   * Resolves when the text has been read, or cut off. Never rejects. A
+   * reading that could not happen resolves with why, so Listen can say so
+   * instead of ending in silence (OrangeCat, 2026-11-15: no voice installed,
+   * nothing said).
+   */
+  speak(text: string): Promise<void | SpeechFailure>;
   cancel(): void;
 };
+
+/** Why a reading did not happen. Stopping one is not a failure. */
+export type SpeechFailure = { failed: "no-voice" | "not-allowed" | "failed" };
+
+/** The browser's error, as a reason a person can act on. Pure. */
+export function speechFailure(error: string | undefined): SpeechFailure | undefined {
+  if (error === "interrupted" || error === "canceled") return undefined;
+  if (error === "not-allowed") return { failed: "not-allowed" };
+  if (
+    error === "synthesis-failed" ||
+    error === "synthesis-unavailable" ||
+    error === "voice-unavailable" ||
+    error === "language-unavailable"
+  ) {
+    return { failed: "no-voice" };
+  }
+  return { failed: "failed" };
+}
 
 /** The browser's own voice: free, offline, no key. `null` where there is none. */
 export function createSynthSpeaker(): Speaker | null {
@@ -73,7 +96,7 @@ export function createSynthSpeaker(): Speaker | null {
   let current: SpeechSynthesisUtterance | null = null;
   return {
     speak(text) {
-      return new Promise<void>((resolve) => {
+      return new Promise<void | SpeechFailure>((resolve) => {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = guessSpeechLang(text, document.documentElement.lang || "en");
@@ -81,7 +104,10 @@ export function createSynthSpeaker(): Speaker | null {
           if (current === u) current = null;
           resolve();
         };
-        u.onerror = u.onend;
+        u.onerror = (e) => {
+          if (current === u) current = null;
+          resolve(speechFailure((e as SpeechSynthesisErrorEvent).error));
+        };
         current = u;
         window.speechSynthesis.speak(u);
       });

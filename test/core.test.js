@@ -586,3 +586,15 @@ test("one submit-key rule for every box: composer, multi-line field, one-line fi
   assert.equal(run({ key: "a" }, "single"), "type");
   assert.equal(run({ key: "Escape" }, "composer"), "type");
 });
+
+import { speechFailure } from "../dist/index.js";
+
+// OrangeCat, 2026-11-15: Listen on a browser with no voice ended in silence.
+test("speech: a failed reading says why; stopping one is not a failure", () => {
+  assert.equal(speechFailure("interrupted"), undefined);
+  assert.equal(speechFailure("canceled"), undefined);
+  assert.deepEqual(speechFailure("synthesis-failed"), { failed: "no-voice" });
+  assert.deepEqual(speechFailure("voice-unavailable"), { failed: "no-voice" });
+  assert.deepEqual(speechFailure("not-allowed"), { failed: "not-allowed" });
+  assert.deepEqual(speechFailure("network"), { failed: "failed" });
+});
