@@ -471,6 +471,54 @@ try {
     check(errors.length === 0, `${name}: lab: no page errors ${errors.join(" | ")}`);
     await context.close();
   }
+  for (const [name, width, scheme] of [
+    ["connections-phone", 390, "light"],
+    ["connections-narrow-dark", 320, "dark"],
+    ["connections-desktop", 1440, "light"],
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      colorScheme: scheme,
+    });
+    const page = await context.newPage();
+    await page.goto(new URL("connections.html", url).href);
+    const providers = page.locator("[data-connected-providers]");
+    check(
+      (await providers.getByText("Added in Origin app", { exact: false }).count()) === 1,
+      `${name}: connection names its origin`,
+    );
+    check(
+      (await providers.getByRole("button", { name: "Review access", exact: true }).count()) === 1,
+      `${name}: discovery does not silently enable access`,
+    );
+    await providers.getByRole("button", { name: "Review access", exact: true }).click();
+    check(
+      (await page.locator("dialog[open]").count()) === 1,
+      `${name}: access is reviewed before consent`,
+    );
+    await page.getByRole("button", { name: "Allow this app", exact: true }).click();
+    check(
+      (await providers.getByRole("button", { name: "Manage access", exact: true }).count()) === 1,
+      `${name}: permission changes only on approval`,
+    );
+    await page.getByRole("button", { name: "Revoke access", exact: true }).click();
+    check(
+      (await page.getByText("Access off", { exact: true }).count()) === 1,
+      `${name}: access can be revoked from the dashboard`,
+    );
+    const controls = await page.locator(".ck-connections button,.ck-connections a").evaluateAll(
+      (elements) =>
+        elements.filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width < 43.99 || r.height < 43.99;
+        }).length,
+    );
+    check(controls === 0, `${name}: every connection action is a 44px target`);
+    const m = await layout(page);
+    check(m.overflow <= 0, `${name}: connections have no horizontal overflow`);
+    check(m.broken.length === 0, `${name}: connection words are not cut`);
+    await context.close();
+  }
 } finally {
   await browser.close();
   server.close();

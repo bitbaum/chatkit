@@ -27,5 +27,7 @@ export { RichAnswerBlock, ChartTableFigure } from "./RichBlock.js";
 export { RichRenderersContext, useRichRenderers } from "./renderers.js";
 export { ChatApp, DEFAULT_CHAT_APP_LABELS, takeDeepLink } from "./ChatApp.js";
 export { ChatHistory } from "./ChatHistory.js";
+export { ConnectedProviders, AiUsageDashboard, DEFAULT_CONNECTED_PROVIDERS_LABELS, } from "./Connections.js";
 export { useChatApp, isTemporaryId, ChatTurnError, chatTurnFailure } from "./use-chat-app.js";
+export { modelChoiceStore, modelChoiceFields, ModelNudge, useModelOptions, } from "./use-model-options.js";
 //# sourceMappingURL=index.js.map

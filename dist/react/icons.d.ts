@@ -47,4 +47,6 @@ export declare const IconInfo: () => import("react").JSX.Element;
 export declare const IconPin: () => import("react").JSX.Element;
 export declare const IconBellOff: () => import("react").JSX.Element;
 export declare const IconForward: () => import("react").JSX.Element;
+export declare const IconExpand: () => import("react").JSX.Element;
+export declare const IconCollapse: () => import("react").JSX.Element;
 //# sourceMappingURL=icons.d.ts.map

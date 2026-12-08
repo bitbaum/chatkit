@@ -148,7 +148,7 @@
 .ck-input {
   display: block;
   width: 100%;
-  min-height: 2.5rem;
+  min-height: var(--ck-target);
   max-height: 15rem;
   resize: none;
   overflow-y: auto;
@@ -276,7 +276,7 @@
   gap: 0.25rem;
 }
 .ck-mode {
-  min-height: 2rem;
+  min-height: var(--ck-target);
   padding: 0 0.75rem;
   border: 1px solid var(--ck-line);
   border-radius: 999px;
@@ -2090,6 +2090,17 @@ details.ck-thinking[open] > summary svg {
 .ck-app-viewport {
   height: var(--ck-viewport-height, 100dvh);
 }
+/* An `expandable` chat opened over the whole screen: the same element, lifted
+   out of the page's flow. Its height follows the visual viewport, so the
+   composer stays above a phone's keyboard as in `fill="viewport"`. */
+.ck-app-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ck-expanded-z, 1000);
+  width: 100%;
+  height: var(--ck-viewport-height, 100dvh);
+  border-radius: 0;
+}
 .ck-app-screen {
   flex: 1;
 }
@@ -2756,6 +2767,161 @@ a.ck-turn-chip:hover {
   }
 }
 
+/* Connected AI: consistent provenance, permissions and usage in every app. */
+.ck-connections {
+  color: var(--ck-fg);
+  font-family: var(--ck-font);
+  min-width: 0;
+}
+.ck-connections-heading {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.ck-connections h2,
+.ck-connections h3,
+.ck-connections p {
+  margin: 0;
+}
+.ck-connections h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ck-connections-heading p,
+.ck-connection-description p,
+.ck-connections-privacy {
+  color: var(--ck-fg-2);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.ck-connections-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ck-line);
+}
+.ck-connections-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--ck-line);
+  min-width: 0;
+}
+.ck-connection-description {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ck-connection-description strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ck-connection-hint {
+  font-family: var(--ck-mono);
+  color: var(--ck-fg-3);
+  font-size: 0.875rem;
+}
+.ck-connection-model {
+  overflow-wrap: anywhere;
+  font-family: var(--ck-mono);
+}
+.ck-connection-action,
+.ck-connection-dashboard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ck-target);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.ck-connection-action {
+  flex-shrink: 0;
+  color: var(--ck-fg);
+  background: var(--ck-bg);
+  border: 1px solid var(--ck-line-2);
+  border-radius: var(--ck-radius-sm);
+  cursor: pointer;
+}
+.ck-connection-action:hover {
+  background: var(--ck-raised);
+}
+.ck-connection-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.ck-connection-action:focus-visible,
+.ck-connection-dashboard:focus-visible {
+  outline: 2px solid var(--ck-focus);
+  outline-offset: 2px;
+}
+.ck-connections-privacy {
+  margin-top: 1rem !important;
+}
+.ck-connection-dashboard {
+  justify-content: flex-start;
+  padding-left: 0;
+  color: var(--ck-fg);
+  text-underline-offset: 0.2em;
+}
+.ck-ai-summary {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 1.5rem;
+}
+.ck-ai-summary h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ck-fg-2);
+}
+.ck-ai-summary > strong {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.ck-ai-summary p {
+  font-size: 0.875rem;
+  color: var(--ck-fg-2);
+}
+.ck-ai-usage-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+}
+.ck-ai-usage-facts div {
+  min-width: 0;
+}
+.ck-ai-usage-facts dt {
+  font-size: 0.75rem;
+  color: var(--ck-fg-3);
+}
+.ck-ai-usage-facts dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ck-connection-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (max-width: 639px) {
+  .ck-connections-list > .ck-ai-usage-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .ck-connection-actions {
+    width: 100%;
+  }
+}
+
 /* ── VoiceMode: a spoken conversation ─────────────────────────────────────
    Its own section (and styles/voice.css) so a widget that embeds only the
    chat sheet does not carry a full-screen call it never opens. */
@@ -2983,6 +3149,115 @@ a.ck-turn-chip:hover {
   margin: 0.25rem 0 0;
   padding-left: 1.25rem;
 }
+/* The product's own paid way to a stronger model (ModelSheet `plan`). */
+.ck-model-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius-sm);
+  background: var(--ck-page);
+  font-size: 0.875rem;
+}
+.ck-model-plan h3,
+.ck-model-own-title {
+  margin: 0;
+}
+.ck-model-plan p {
+  color: var(--ck-fg-2);
+}
+.ck-model-plan[data-model-plan="active"] {
+  border-color: var(--ck-accent);
+}
+a.ck-model-plan-go {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.ck-model-free > .ck-model-hint {
+  margin-top: 0.5rem;
+}
+/* One line under an answer a free model wrote: there is a stronger way (ModelNudge). */
+.ck-model-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  line-height: var(--ck-leading);
+  color: var(--ck-fg-2);
+}
+.ck-model-nudge button {
+  min-height: 2.75rem;
+  margin: -0.75rem 0;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--ck-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+/* The free models as a choice (ModelSheet `onFreePick`). */
+.ck-model-pick {
+  margin: 0;
+  min-width: 0;
+}
+.ck-model-pick legend {
+  padding: 0 0.25rem;
+}
+.ck-model-pick [role="radiogroup"] {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.25rem;
+}
+.ck-model-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--ck-radius-sm);
+  background: none;
+  color: var(--ck-fg-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ck-model-option:hover {
+  background: var(--ck-raised, var(--ck-line));
+}
+.ck-model-option[aria-checked="true"] {
+  color: var(--ck-fg);
+  font-weight: 600;
+}
+.ck-model-radio {
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid var(--ck-fg-2);
+  border-radius: 999px;
+}
+.ck-model-option[aria-checked="true"] .ck-model-radio {
+  border-color: var(--ck-fg);
+  background: var(--ck-fg);
+}
+.ck-model-option-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.ck-model-option-text .ck-model-hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ck-muted);
+}
 .ck-model-tag,
 .ck-model-label {
   font-family: var(--ck-mono);
@@ -3101,6 +3376,25 @@ a.ck-turn-chip:hover {
 }
 .ck-model-notes p + h3 {
   margin-top: 1rem;
+}
+
+/* Something between turns (ThreadDivider): a thin rule with a word in it.
+   Here rather than in the embedded sheet, which is at its transfer budget;
+   without it the divider is a plain line of text. */
+.ck-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--ck-muted);
+  font-size: 0.75rem;
+}
+.ck-divider::before,
+.ck-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ck-line);
 }
 
 /* ── Messenger: people talking to people ───────────────────────────────────

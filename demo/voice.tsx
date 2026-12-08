@@ -11,7 +11,7 @@ import { VoiceMode, type Speaker } from "../src/react/index.js";
 
 declare global {
   interface Window {
-    __voice: { turns: string[]; spoken: string[]; speaking: boolean };
+    __voice: { turns: string[]; spoken: string[]; speaking: boolean; releaseAnswer?: () => void };
   }
 }
 
@@ -63,7 +63,12 @@ function Fixture() {
         }}
         onTurn={async (text) => {
           window.__voice.turns.push(text);
-          await new Promise((r) => setTimeout(r, 150));
+          if (q.has("holdAnswer") && window.__voice.turns.length === 1) {
+            await new Promise<void>((resolve) => {
+              window.__voice.releaseAnswer = resolve;
+            });
+            delete window.__voice.releaseAnswer;
+          } else await new Promise((r) => setTimeout(r, 150));
           return answer;
         }}
       />

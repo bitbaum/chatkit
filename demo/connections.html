@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Connected AI fixture</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      html {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        background: var(--ck-bg);
+        color: var(--ck-fg);
+        font-family: var(--ck-font);
+      }
+      .demo-connections {
+        max-width: 48rem;
+        margin: auto;
+        padding: 1.25rem;
+        display: grid;
+        gap: 2rem;
+        box-sizing: border-box;
+      }
+      .dark {
+        --ck-bg: #171717;
+        --ck-raised: #242424;
+        --ck-fg: #f4f4f4;
+        --ck-fg-2: #c5c5c5;
+        --ck-muted: #a3a3a3;
+        --ck-fg-3: #a3a3a3;
+        --ck-line: #404040;
+        --ck-line-2: #737373;
+        --ck-focus: #e5e5e5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      document.documentElement.classList.toggle(
+        "dark",
+        matchMedia("(prefers-color-scheme: dark)").matches,
+      );
+    </script>
+    <div id="connections"></div>
+    <script src="dist/demo.js"></script>
+  </body>
+</html>

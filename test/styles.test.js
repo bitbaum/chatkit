@@ -97,3 +97,11 @@ test("a message's actions button can take focus: hidden by opacity, never by dis
   assert.match(act, /height:\s*2\.75rem/);
   assert.match(rule(messenger, ".ck-msgr-act:focus-visible"), /opacity:\s*1/);
 });
+
+// Settings/dashboard screens are not part of an embedded conversation.
+test("connected AI settings do not inflate the embedded chat stylesheet", () => {
+  assert.ok(source.includes(".ck-connections"));
+  assert.ok(!embedded.includes(".ck-connections"));
+  assert.match(embedded, /\.ck-mode\s*\{[^}]*min-height: var\(--ck-target\)/);
+  assert.match(embedded, /\.ck-input\s*\{[^}]*min-height: var\(--ck-target\)/);
+});

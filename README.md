@@ -1,3 +1,5 @@
+Last verified: 2026-12-08
+
 # chatkit
 
 **One chat for every bitbaum product.** A composer with a microphone that never
@@ -1382,3 +1384,19 @@ button may go either way. Set `--ck-follow-gap` (a length, default 0) on the
 thread or any ancestor to keep room under the latest turn for what you put
 below it, e.g. `--ck-follow-gap: 10rem` for a composer and a receipt. While
 the reader has sent nothing, the page does not move at all.
+
+### Connected AI access and usage
+
+`ConnectedProviders` and `AiUsageDashboard` from `@bitbaum/chatkit/react` share
+provider provenance, explicit access review, per-app usage and revocation controls.
+Import the full `@bitbaum/chatkit/styles.css` for these settings screens; their
+styles are excluded from the lightweight embedded conversation sheet. Products
+supply authenticated discovery, owner consent and ledger data. Review opens the
+permission flow; it does not grant access automatically. Raw provider keys never
+belong in these components. `demo/connections.html` uses demonstration data only.
+
+The source was reconciled with the published 0.50.0 runtime and declarations
+before adding these components, preserving its free model picker, plan offer,
+model choice store, thread insertion slot and expandable chat. Future package
+artifacts include the TypeScript source, so a published version remains
+recoverable even if a source checkout is stale.
