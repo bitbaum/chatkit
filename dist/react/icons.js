@@ -111,4 +111,6 @@ export const IconInfo = () => (_jsxs(Svg, { children: [_jsx("circle", { cx: "12"
 export const IconPin = () => (_jsxs(Svg, { children: [_jsx("path", { d: "M12 17v5" }), _jsx("path", { d: "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" })] }));
 export const IconBellOff = () => (_jsxs(Svg, { children: [_jsx("path", { d: "M10.27 21a2 2 0 0 0 3.46 0" }), _jsx("path", { d: "M17 17H4a1 1 0 0 1-.74-1.67C4.59 13.96 6 12.5 6 8a6 6 0 0 1 .26-1.74" }), _jsx("path", { d: "M8.67 3.39A6 6 0 0 1 18 8c0 1.8.21 3.2.54 4.33" }), _jsx("path", { d: "m2 2 20 20" })] }));
 export const IconForward = () => (_jsxs(Svg, { children: [_jsx("path", { d: "m15 17 5-5-5-5" }), _jsx("path", { d: "M4 18v-2a4 4 0 0 1 4-4h12" })] }));
+export const IconExpand = () => (_jsxs(Svg, { children: [_jsx("path", { d: "M15 3h6v6" }), _jsx("path", { d: "M9 21H3v-6" }), _jsx("path", { d: "m21 3-7 7" }), _jsx("path", { d: "m3 21 7-7" })] }));
+export const IconCollapse = () => (_jsxs(Svg, { children: [_jsx("path", { d: "M4 14h6v6" }), _jsx("path", { d: "M20 10h-6V4" }), _jsx("path", { d: "m14 10 7-7" }), _jsx("path", { d: "m3 21 7-7" })] }));
 //# sourceMappingURL=icons.js.map

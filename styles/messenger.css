@@ -148,7 +148,7 @@
 .ck-input {
   display: block;
   width: 100%;
-  min-height: 2.5rem;
+  min-height: var(--ck-target);
   max-height: 15rem;
   resize: none;
   overflow-y: auto;
@@ -276,7 +276,7 @@
   gap: 0.25rem;
 }
 .ck-mode {
-  min-height: 2rem;
+  min-height: var(--ck-target);
   padding: 0 0.75rem;
   border: 1px solid var(--ck-line);
   border-radius: 999px;

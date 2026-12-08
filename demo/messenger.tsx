@@ -238,6 +238,7 @@ const calls = {
   list: 0,
 };
 const PAGE = 30;
+const testHooks: { beforeOlder?: () => void } = {};
 const editsOf = new Map<string, { body: string; replacedAt: Date }[]>();
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let listFailed = false;
@@ -255,6 +256,7 @@ const transport: MessengerTransport = {
   async messages(id, { before }) {
     calls.messages++;
     await wait(60);
+    if (before) testHooks.beforeOlder?.();
     const all = store[id] ?? [];
     const end = before ? all.findIndex((m) => m.id === before) : all.length;
     const from = Math.max(0, end - PAGE);
@@ -513,6 +515,6 @@ function Fixture() {
 export function mountMessengerFixture() {
   const el = document.getElementById("messenger");
   if (!el) return;
-  Object.assign(window, { ckMessenger: { emit, calls, store, people } });
+  Object.assign(window, { ckMessenger: { emit, calls, store, people, hooks: testHooks } });
   createRoot(el).render(<Fixture />);
 }

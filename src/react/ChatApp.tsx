@@ -36,7 +36,15 @@ import { ChatHistory } from "./ChatHistory.js";
 import { useViewportHeight } from "./hooks.js";
 import type { RenderLink } from "./Markdown.js";
 import type { RichRenderers } from "./renderers.js";
-import { IconGhost, IconMenu, IconMore, IconNewChat, IconX } from "./icons.js";
+import {
+  IconExpand,
+  IconCollapse,
+  IconGhost,
+  IconMenu,
+  IconMore,
+  IconNewChat,
+  IconX,
+} from "./icons.js";
 import {
   useChatApp,
   type ChatAppProblem,
@@ -76,6 +84,8 @@ export type ChatAppLabels = {
   queued: string;
   unqueue: (text: string) => string;
   dismiss: string;
+  expand: string;
+  collapse: string;
   problems: Record<ChatAppProblem, string>;
 };
 
@@ -109,6 +119,8 @@ export const DEFAULT_CHAT_APP_LABELS: ChatAppLabels = {
   queued: "Sends when this answer is done",
   unqueue: (text) => `Do not send “${text}”`,
   dismiss: "Dismiss",
+  expand: "Full screen",
+  collapse: "Back to the page",
   problems: {
     load: "Your chats did not load.",
     save: "That was not saved. Check the connection and try again.",
@@ -180,10 +192,14 @@ export type ChatAppProps = {
   composer?: Partial<Omit<ComposerProps, "onSend" | "sending" | "onStop" | "queue" | "handleRef">>;
   /** Thread options, passed to ChatThread. */
   thread?: {
+    renderBefore?: (
+      m: ChatMessageData,
+      info: { index: number; messages: ChatMessageData[] },
+    ) => ReactNode;
     renderLink?: RenderLink;
     renderFooter?: (m: ChatMessageData, info: ChatAppFooterInfo) => ReactNode;
     /** After the last turn, inside the thread (a pending action, a picker). */
-    after?: ReactNode;
+    after?: ReactNode | ((messages: ChatMessageData[]) => ReactNode);
     renderers?: RichRenderers;
     speaker?: Speaker | null;
     share?: { title?: string; url?: string } | false;
@@ -194,6 +210,8 @@ export type ChatAppProps = {
   footnote?: ReactNode;
   /** "viewport" (default) follows the visual viewport, above the phone keyboard. */
   fill?: "viewport" | "parent";
+  expandable?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
   /** Offer Temporary chat. Default true. */
   temporaryChats?: boolean;
   /** Offer "Share this chat" in the header's menu. */
@@ -318,6 +336,8 @@ export const ChatApp = forwardRef<ChatAppHandle, ChatAppProps>(function ChatApp(
     thread,
     footnote,
     fill = "viewport",
+    expandable = false,
+    onExpandedChange,
     temporaryChats = true,
     onShare,
     conversationId,
@@ -453,7 +473,31 @@ export const ChatApp = forwardRef<ChatAppHandle, ChatAppProps>(function ChatApp(
     // `arrival` is fixed at mount; the rest is read when it fires.
   }, [app.ready]);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  useViewportHeight(rootRef, fill === "viewport");
+  // Resize the same chat; a draft or running answer survives expansion.
+  const [expanded, setExpandedState] = useState(false);
+  const setExpanded = (next: boolean) => {
+    setExpandedState(next);
+    onExpandedChange?.(next);
+  };
+  const collapseRef = useRef(() => {});
+  collapseRef.current = () => setExpanded(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const page = document.documentElement;
+    const before = page.style.overflow;
+    page.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector('dialog[open], .ck-app [role="menu"]')) return;
+      collapseRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      page.style.overflow = before;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
+  useViewportHeight(rootRef, fill === "viewport" || expanded);
   const railWide = useMediaQuery(railQuery);
   // A host-drawn list: neither rail nor drawer, as if always wide.
   const wide = hostList || railWide;
@@ -591,6 +635,18 @@ export const ChatApp = forwardRef<ChatAppHandle, ChatAppProps>(function ChatApp(
         )}
       </div>
       {headerEnd}
+      {expandable && (
+        <button
+          type="button"
+          className="ck-glass ck-app-icon ck-app-expand"
+          aria-label={expanded ? labels.collapse : labels.expand}
+          title={expanded ? labels.collapse : labels.expand}
+          aria-pressed={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? <IconCollapse /> : <IconExpand />}
+        </button>
+      )}
       <button
         type="button"
         className="ck-glass ck-app-icon"
@@ -692,6 +748,7 @@ export const ChatApp = forwardRef<ChatAppHandle, ChatAppProps>(function ChatApp(
   const onFeedback = thread?.onFeedback;
   const cls = ["ck-app"];
   if (fill === "viewport") cls.push("ck-app-viewport");
+  if (expanded) cls.push("ck-app-expanded");
   if (wide) cls.push("ck-app-wide");
   if (className) cls.push(className);
 
@@ -741,6 +798,7 @@ export const ChatApp = forwardRef<ChatAppHandle, ChatAppProps>(function ChatApp(
                   })
               : undefined
           }
+          renderBefore={thread?.renderBefore}
           speaker={thread?.speaker}
           share={thread?.share}
           onFeedback={
@@ -762,7 +820,7 @@ export const ChatApp = forwardRef<ChatAppHandle, ChatAppProps>(function ChatApp(
             ))
           }
         >
-          {thread?.after}
+          {typeof thread?.after === "function" ? thread.after(app.messages) : thread?.after}
         </ChatThread>
       </ChatScreen>
     </div>

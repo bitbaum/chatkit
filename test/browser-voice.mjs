@@ -71,7 +71,7 @@ const liveTracks = (page) =>
 try {
   // ── the loop ────────────────────────────────────────────────────────────
   {
-    const { context, page } = await open("voiceMs=1200");
+    const { context, page } = await open("voiceMs=1200&holdAnswer=1");
     await until(page, "listening");
     check((await phase(page)) === "listening", "the call opens listening, from a tap");
     await page.waitForFunction(() => window.__tracks.length > 0);
@@ -87,6 +87,9 @@ try {
       "what was heard is shown while the answer is on its way",
     );
     check((await liveTracks(page)) === 0, "the microphone is closed while thinking");
+    // The fixture stays in thinking until both facts have been inspected; a
+    // 150ms answer timer could finish between two browser round trips.
+    await page.evaluate(() => window.__voice.releaseAnswer());
     await until(page, "speaking");
     const line = await page.locator(".ck-voicemode-line").innerText();
     check(

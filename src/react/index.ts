@@ -72,7 +72,13 @@ export type { VoiceModeProps, VoiceModeLabels } from "./VoiceMode.js";
 export type { SpeechController } from "./use-speech.js";
 export { Sheet, prefersSheet } from "./Sheet.js";
 export { ModelSheet, ModelChip, DEFAULT_MODEL_SHEET_LABELS } from "./ModelSheet.js";
-export type { ModelSheetLabels, ModelVendor, ModelChoice, ModelCheck } from "./ModelSheet.js";
+export type {
+  ModelSheetLabels,
+  ModelVendor,
+  ModelChoice,
+  ModelCheck,
+  ModelPlan,
+} from "./ModelSheet.js";
 export type { CitationMap, RenderLink, RenderCitation, RenderSources } from "./Markdown.js";
 export { useDictation } from "./use-dictation.js";
 export type { DictationController, DictationStatus, UseDictationOptions } from "./use-dictation.js";
@@ -94,6 +100,12 @@ export type {
   InitialMessage,
 } from "./ChatApp.js";
 export { ChatHistory } from "./ChatHistory.js";
+export {
+  ConnectedProviders,
+  AiUsageDashboard,
+  DEFAULT_CONNECTED_PROVIDERS_LABELS,
+} from "./Connections.js";
+export type { ConnectedProvider, ConnectedProvidersLabels, AiUsageRow } from "./Connections.js";
 export type { ChatHistoryProps } from "./ChatHistory.js";
 export { useChatApp, isTemporaryId, ChatTurnError, chatTurnFailure } from "./use-chat-app.js";
 export type {
@@ -105,3 +117,12 @@ export type {
   SendOptions,
   UseChatAppOptions,
 } from "./use-chat-app.js";
+
+export {
+  modelChoiceStore,
+  modelChoiceFields,
+  ModelNudge,
+  useModelOptions,
+  type StoredModelChoice,
+  type ModelOptions,
+} from "./use-model-options.js";

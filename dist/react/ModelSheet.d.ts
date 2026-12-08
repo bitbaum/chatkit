@@ -66,6 +66,18 @@ export type ModelSheetLabels = {
     unreachable: string;
     vendorSaid: string;
     remove: string;
+    pickTitle: string;
+    pickHint: string;
+    auto: string;
+    autoHint: string;
+    compare: string;
+    answeredBy: string;
+    planTitle: string;
+    planBody: string;
+    planAction: string;
+    planActive: string;
+    freeNote?: string;
+    ownTitle?: string;
     /** Optional: where the key goes, said plainly above nothing else. */
     safetyTitle?: string;
     safetyBody?: string;
@@ -73,18 +85,28 @@ export type ModelSheetLabels = {
     whyBody?: string;
 };
 export declare const DEFAULT_MODEL_SHEET_LABELS: ModelSheetLabels;
+export type ModelPlan = {
+    active?: boolean;
+    href?: string;
+    onOpen?: () => void;
+};
 /**
  * The button in a chat's header. Everybody gets it, not only somebody who has
  * connected a key: without one it was nowhere, and the only way to the sheet
  * was a settings page. It names the reader's own model, or says `label`
  * ("Model") while the product's answers.
  */
-export declare function ModelChip({ model, label, onOpen, }: {
+export declare function ModelChip({ model, label, onOpen, picked, served, format, answeredBy, className, }: {
     model: string | null | undefined;
     label: string;
     onOpen: () => void;
+    picked?: string | null;
+    served?: string | null;
+    format?: (id: string) => string;
+    answeredBy?: string;
+    className?: string;
 }): import("react").JSX.Element;
-export declare function ModelSheet({ open, onClose, vendors, current, check, onSave, onClear, freeModels, labels: overrides, }: {
+export declare function ModelSheet({ open, onClose, vendors, current, check, onSave, onClear, freeModels, freePick, onFreePick, compareHref, plan, format, labels: overrides, }: {
     open: boolean;
     onClose: () => void;
     /** The vendors a key may be for: the product's allowlist. */
@@ -96,6 +118,11 @@ export declare function ModelSheet({ open, onClose, vendors, current, check, onS
     onClear: () => void;
     /** What answers without a key, in order, so the choice has two sides. */
     freeModels?: readonly string[];
+    freePick?: string;
+    onFreePick?: (model: string) => void;
+    compareHref?: string;
+    plan?: ModelPlan;
+    format?: (id: string) => string;
     labels?: Partial<ModelSheetLabels>;
 }): import("react").JSX.Element;
 //# sourceMappingURL=ModelSheet.d.ts.map

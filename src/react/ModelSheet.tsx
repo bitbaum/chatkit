@@ -71,6 +71,18 @@ export type ModelSheetLabels = {
   unreachable: string;
   vendorSaid: string;
   remove: string;
+  pickTitle: string;
+  pickHint: string;
+  auto: string;
+  autoHint: string;
+  compare: string;
+  answeredBy: string;
+  planTitle: string;
+  planBody: string;
+  planAction: string;
+  planActive: string;
+  freeNote?: string;
+  ownTitle?: string;
   /** Optional: where the key goes, said plainly above nothing else. */
   safetyTitle?: string;
   safetyBody?: string;
@@ -99,7 +111,19 @@ export const DEFAULT_MODEL_SHEET_LABELS: ModelSheetLabels = {
     "The provider could not be reached just now. Your key may well be fine; try again in a moment.",
   vendorSaid: "The provider says:",
   remove: "Remove key",
+  pickTitle: "Model",
+  pickHint: "Without a key, a free model answers. Tap one to ask it first.",
+  auto: "Automatic",
+  autoHint: "The best free model that is up, in this order.",
+  compare: "Compare the free models",
+  answeredBy: "Answered by",
+  planTitle: "A stronger model, without a key",
+  planBody: "With a plan, a stronger model answers you here. Nothing to set up.",
+  planAction: "See the plans",
+  planActive: "Your plan is active: a stronger model answers you.",
 };
+
+export type ModelPlan = { active?: boolean; href?: string; onOpen?: () => void };
 
 type Result = {
   state: "idle" | "checking" | "ok" | "error";
@@ -122,21 +146,35 @@ export function ModelChip({
   model,
   label,
   onOpen,
+  picked,
+  served,
+  format = (id) => id,
+  answeredBy = DEFAULT_MODEL_SHEET_LABELS.answeredBy,
+  className = "",
 }: {
   model: string | null | undefined;
   label: string;
   onOpen: () => void;
+  picked?: string | null;
+  served?: string | null;
+  format?: (id: string) => string;
+  answeredBy?: string;
+  className?: string;
 }) {
+  const state = model ? "own" : picked ? "picked" : "free";
+  const name = model || (picked ? format(picked) : served ? format(served) : label);
+  const title = model ? model : picked ? picked : served ? `${answeredBy} ${served}` : label;
   return (
     <button
       type="button"
-      className={`ck-glass ck-model-chip${model ? " ck-model-own" : ""}`}
-      data-model-chip={model ? "own" : "free"}
+      className={`ck-glass ck-model-chip${model ? " ck-model-own" : ""}${className ? ` ${className}` : ""}`}
+      data-model-chip={state}
       onClick={onOpen}
-      aria-label={model ? `${label}: ${model}` : label}
+      title={title}
+      aria-label={name === label ? label : `${label}: ${name}`}
     >
       {model && <span aria-hidden="true" className="ck-model-dot" />}
-      <span className="ck-model-name">{model || label}</span>
+      <span className="ck-model-name">{name}</span>
     </button>
   );
 }
@@ -150,6 +188,11 @@ export function ModelSheet({
   onSave,
   onClear,
   freeModels,
+  freePick,
+  onFreePick,
+  compareHref,
+  plan,
+  format = (id) => id,
   labels: overrides,
 }: {
   open: boolean;
@@ -163,6 +206,11 @@ export function ModelSheet({
   onClear: () => void;
   /** What answers without a key, in order, so the choice has two sides. */
   freeModels?: readonly string[];
+  freePick?: string;
+  onFreePick?: (model: string) => void;
+  compareHref?: string;
+  plan?: ModelPlan;
+  format?: (id: string) => string;
   labels?: Partial<ModelSheetLabels>;
 }) {
   const t = { ...DEFAULT_MODEL_SHEET_LABELS, ...overrides };
@@ -235,7 +283,43 @@ export function ModelSheet({
           </p>
         )}
 
-        {!current && freeModels && freeModels.length > 0 && (
+        {!current && freeModels && freeModels.length > 0 && onFreePick && (
+          <fieldset className="ck-model-free ck-model-pick" data-model-free>
+            <legend className="ck-model-label">{t.pickTitle}</legend>
+            <p>{t.pickHint}</p>
+            <div role="radiogroup" aria-label={t.pickTitle}>
+              {["", ...freeModels].map((name) => {
+                const on =
+                  (freePick ?? "") === name ||
+                  (name === "" && !freeModels.includes(freePick ?? ""));
+                return (
+                  <button
+                    key={name || "auto"}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    data-model-pick={name || "auto"}
+                    className="ck-model-option"
+                    onClick={() => onFreePick(name)}
+                  >
+                    <span aria-hidden="true" className="ck-model-radio" />
+                    <span className="ck-model-option-text">
+                      <span className="ck-model-id">{name ? format(name) : t.auto}</span>
+                      {!name && <span className="ck-model-hint">{t.autoHint}</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {t.freeNote && <p className="ck-model-hint">{t.freeNote}</p>}
+            {compareHref && (
+              <a className="ck-model-link" href={compareHref}>
+                {t.compare}
+              </a>
+            )}
+          </fieldset>
+        )}
+        {!current && freeModels && freeModels.length > 0 && !onFreePick && (
           <div className="ck-model-free" data-model-free>
             <p>{t.freeNow}</p>
             <ol>
@@ -245,9 +329,27 @@ export function ModelSheet({
                 </li>
               ))}
             </ol>
+            {t.freeNote && <p className="ck-model-hint">{t.freeNote}</p>}
           </div>
         )}
 
+        {plan && !current && (
+          <div className="ck-model-plan" data-model-plan={plan.active ? "active" : "offer"}>
+            <h3 className="ck-model-label">{t.planTitle}</h3>
+            <p>{plan.active ? t.planActive : t.planBody}</p>
+            {!plan.active && plan.href && (
+              <a className="ck-model-use ck-model-plan-go" href={plan.href}>
+                {t.planAction}
+              </a>
+            )}
+            {!plan.active && !plan.href && plan.onOpen && (
+              <button type="button" className="ck-model-use ck-model-plan-go" onClick={plan.onOpen}>
+                {t.planAction}
+              </button>
+            )}
+          </div>
+        )}
+        {t.ownTitle && <h3 className="ck-model-label ck-model-own-title">{t.ownTitle}</h3>}
         <div className="ck-model-fields">
           <div>
             <label htmlFor="ck-model-vendor" className="ck-model-label">

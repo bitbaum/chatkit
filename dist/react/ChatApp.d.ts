@@ -40,6 +40,8 @@ export type ChatAppLabels = {
     queued: string;
     unqueue: (text: string) => string;
     dismiss: string;
+    expand: string;
+    collapse: string;
     problems: Record<ChatAppProblem, string>;
 };
 export declare const DEFAULT_CHAT_APP_LABELS: ChatAppLabels;
@@ -103,10 +105,14 @@ export type ChatAppProps = {
     composer?: Partial<Omit<ComposerProps, "onSend" | "sending" | "onStop" | "queue" | "handleRef">>;
     /** Thread options, passed to ChatThread. */
     thread?: {
+        renderBefore?: (m: ChatMessageData, info: {
+            index: number;
+            messages: ChatMessageData[];
+        }) => ReactNode;
         renderLink?: RenderLink;
         renderFooter?: (m: ChatMessageData, info: ChatAppFooterInfo) => ReactNode;
         /** After the last turn, inside the thread (a pending action, a picker). */
-        after?: ReactNode;
+        after?: ReactNode | ((messages: ChatMessageData[]) => ReactNode);
         renderers?: RichRenderers;
         speaker?: Speaker | null;
         share?: {
@@ -122,6 +128,8 @@ export type ChatAppProps = {
     footnote?: ReactNode;
     /** "viewport" (default) follows the visual viewport, above the phone keyboard. */
     fill?: "viewport" | "parent";
+    expandable?: boolean;
+    onExpandedChange?: (expanded: boolean) => void;
     /** Offer Temporary chat. Default true. */
     temporaryChats?: boolean;
     /** Offer "Share this chat" in the header's menu. */

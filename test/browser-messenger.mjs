@@ -754,17 +754,32 @@ try {
         (await page.locator(".ck-composer").count()) === 1,
       "voice: deleting a recording sends nothing and closes the microphone",
     );
-    // Send tapped at once: nothing to send, and the person is told so.
-    await voiceButton.tap();
-    await page.waitForSelector('.ck-msgr-voicebar[data-phase="recording"]');
-    await page.locator('.ck-msgr-voicebar [aria-label="Send voice message"]').tap();
-    await page.waitForSelector(".ck-msgr-dock .ck-note");
-    check(
-      ((await page.locator(".ck-msgr-dock .ck-note").textContent()) ?? "").includes("too short"),
-      "voice: a recording too short to send says so, never silence",
-    );
-    await page.waitForFunction(() => window.ckTracks.every((t) => t.readyState === "ended"));
-    check(true, "voice: and its microphone is closed");
+    // Hold this case below the duration boundary. Two automation taps can
+    // take over 500ms on a loaded machine; that is a valid recording, not
+    // evidence that the short-recording notice failed. MediaRecorder and
+    // microphone tracks remain real; only this boundary's elapsed clock is fixed.
+    await page.evaluate(() => {
+      window.ckRealDateNow = Date.now;
+      const now = Date.now();
+      Date.now = () => now;
+    });
+    try {
+      await voiceButton.tap();
+      await page.waitForSelector('.ck-msgr-voicebar[data-phase="recording"]');
+      await page.locator('.ck-msgr-voicebar [aria-label="Send voice message"]').tap();
+      await page.waitForSelector(".ck-msgr-dock .ck-note");
+      check(
+        ((await page.locator(".ck-msgr-dock .ck-note").textContent()) ?? "").includes("too short"),
+        "voice: a recording too short to send says so, never silence",
+      );
+      await page.waitForFunction(() => window.ckTracks.every((t) => t.readyState === "ended"));
+      check(true, "voice: and its microphone is closed");
+    } finally {
+      await page.evaluate(() => {
+        Date.now = window.ckRealDateNow;
+        delete window.ckRealDateNow;
+      });
+    }
     // The "+" offers it too, and it records in the same place.
     await page.tap(".ck-composer .ck-tools .ck-icon-btn");
     await page.locator(".ck-sheet[open] .ck-attach-extra", { hasText: "Voice message" }).tap();
@@ -906,12 +921,27 @@ try {
     check(await atEnd(page), "long: the thread opens at its newest message");
     check((await page.locator(".ck-msgr-bubble").count()) === 30, "long: one page is loaded");
     const first = await page.locator(".ck-msgr-bubble").first().textContent();
+    await page.evaluate((text) => {
+      window.ckMessenger.hooks.beforeOlder = () => {
+        const scroller = document.querySelector(".ck-msgr-scroll").getBoundingClientRect();
+        const bubble = [...document.querySelectorAll(".ck-msgr-bubble")].find(
+          (b) => b.textContent === text,
+        );
+        window.ckBeforeOlder = bubble.getBoundingClientRect().top - scroller.top;
+      };
+    }, first);
     // A real wheel, as a reader scrolls: a scripted scrollTo is not a person
     // leaving the end of the thread, and the thread would rightly follow on.
     // Up to the top and no further, so what happens next is the loading.
     await page.mouse.move(195, 400);
     const loaded = () => page.locator(".ck-msgr-bubble").count();
-    for (let i = 0; i < 40 && (await loaded()) === 30; i++) {
+    for (
+      let i = 0;
+      i < 40 &&
+      (await loaded()) === 30 &&
+      (await page.evaluate(() => window.ckMessenger.calls.messages)) === 1;
+      i++
+    ) {
       if ((await page.$eval(".ck-msgr-scroll", (el) => el.scrollTop)) <= 0) break;
       await page.mouse.wheel(0, -300);
       await page.waitForTimeout(20);
@@ -920,17 +950,22 @@ try {
     // history arriving, not the reader.
     await page.waitForFunction(() => document.querySelectorAll(".ck-msgr-bubble").length >= 60);
     check((await loaded()) === 60, "long: reaching the top loads the page before it, once");
-    const kept = await page.evaluate((text) => {
+    const anchor = await page.evaluate((text) => {
       const scroller = document.querySelector(".ck-msgr-scroll").getBoundingClientRect();
       const bubble = [...document.querySelectorAll(".ck-msgr-bubble")].find(
         (b) => b.textContent === text,
       );
-      const r = bubble.getBoundingClientRect();
-      // The message that was at the top is still near the top: the page of
-      // history went in above it, not under the reader's eyes.
-      return r.top >= scroller.top - 4 && r.top < scroller.top + 240;
+      return {
+        before: window.ckBeforeOlder,
+        after: bubble.getBoundingClientRect().top - scroller.top,
+      };
     }, first);
-    check(kept, "long: earlier messages load above, and what was being read stays in view");
+    // Compare the actual reading position across the prepend. Loading begins
+    // before the top is reached; a guessed 240px window did not measure this.
+    check(
+      Number.isFinite(anchor.before) && Math.abs(anchor.after - anchor.before) <= 4,
+      `long: earlier messages load above, and the reading position stays within 4px (${anchor.before} -> ${anchor.after})`,
+    );
     check(
       (await page.locator(".ck-jump").count()) === 1,
       "long: away from the end, a button leads back to the newest message",

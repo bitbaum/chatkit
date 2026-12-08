@@ -168,3 +168,27 @@ test("the stylesheet gives the new controls full-size targets and a 16px field",
   }
   assert.match(css, /\.ck-model-input\s*\{[^}]*font-size:\s*max\(16px/);
 });
+
+test("published model picker and plan affordances survive the source reconciliation", () => {
+  const html = sheet({
+    freeModels: ["free/one"],
+    freePick: "free/one",
+    onFreePick() {},
+    plan: { href: "/plans" },
+  });
+  assert.match(html, /data-model-pick="free\/one"/);
+  assert.match(html, /aria-checked="true"/);
+  assert.match(html, /data-model-plan="offer"/);
+  assert.match(html, /href="\/plans"/);
+  const picked = renderToStaticMarkup(
+    h(ModelChip, {
+      label: "Model",
+      onOpen() {},
+      picked: "free/one",
+      served: "free/two",
+      format: (id) => id.toUpperCase(),
+    }),
+  );
+  assert.match(picked, /data-model-chip="picked"/);
+  assert.match(picked, /FREE\/ONE/);
+});

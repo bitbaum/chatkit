@@ -60,3 +60,11 @@ the owning AI integration package.
 Read the README's standard and demo before changing a public contract. Run
 `pnpm run verify`, including browser and rendering checks. Do not move or
 rewrite published tags.
+
+Browser fixture timing: expose a release callback while testing transient
+states; two automation round trips can exceed a 150ms mock response. Short
+recording boundaries control the elapsed clock and retain real MediaRecorder
+tracks. Prepend checks compare the actual before/after reading position, not a
+guessed distance from the top. See the current Voice and Messenger fixtures.
+
+Implementation checkpoint: [Connected AI](docs/handoffs/2026-12-08-connected-ai.md).
