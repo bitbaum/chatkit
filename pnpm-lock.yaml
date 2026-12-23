@@ -16,8 +16,8 @@ importers:
         version: 6.5.438
     devDependencies:
       '@bitbaum/design-tokens':
-        specifier: ^1.9.1
-        version: 1.9.1
+        specifier: ^1.9.2
+        version: 1.9.2
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.14.0)
@@ -63,8 +63,8 @@ importers:
 
 packages:
 
-  '@bitbaum/design-tokens@1.9.1':
-    resolution: {integrity: sha512-A+75hdBQG2os6uo9WQBJ6pY2PhBQNQIH2VvJZe3Gbj/R6/Lb1JXDoFyJwMrsmDlzaoZGC5orzx5s63UYrj6vFQ==}
+  '@bitbaum/design-tokens@1.9.2':
+    resolution: {integrity: sha512-RXyHz/WYGj5oyFwHfyFEAvrFir/0MX1UL1ADDEQpDNxzORoM/V6i6pRJFklGMfHYmBfLWMU2goXayapo/0m76A==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -786,7 +786,7 @@ packages:
 
 snapshots:
 
-  '@bitbaum/design-tokens@1.9.1': {}
+  '@bitbaum/design-tokens@1.9.2': {}
 
   '@bitbaum/threadkit@0.1.3': {}
 
